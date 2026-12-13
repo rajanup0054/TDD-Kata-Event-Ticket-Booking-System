@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createFakeApi } from "../test/fakeApi";
 import { ApiProvider, useApi } from "./ApiContext";
 
