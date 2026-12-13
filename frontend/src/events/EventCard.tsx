@@ -15,13 +15,23 @@ const BUTTON_LABEL: Record<Availability, string> = {
 
 const FEW_SEATS = 10;
 
+const ADMIN_BUTTON = "btn-secondary px-3 py-1.5 text-xs";
+
+export interface EventAdminActions {
+  onEdit(event: EventItem): void;
+  onAddSeats(event: EventItem): void;
+  onDelete(event: EventItem): void;
+}
+
 export interface EventCardProps {
   event: EventItem;
   now: Date;
   onBook(event: EventItem): void;
+  /** Passed only for admins; without it the card shows no admin controls. */
+  adminActions?: EventAdminActions;
 }
 
-export function EventCard({ event, now, onBook }: EventCardProps) {
+export function EventCard({ event, now, onBook, adminActions }: EventCardProps) {
   const headingId = useId();
   const availability = getAvailability(event, now);
   const canBook = availability === "available";
@@ -67,6 +77,20 @@ export function EventCard({ event, now, onBook }: EventCardProps) {
           {BUTTON_LABEL[availability]}
         </button>
       </div>
+
+      {adminActions && (
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+          <button type="button" className={ADMIN_BUTTON} onClick={() => adminActions.onEdit(event)}>
+            Edit
+          </button>
+          <button type="button" className={ADMIN_BUTTON} onClick={() => adminActions.onAddSeats(event)}>
+            Add seats
+          </button>
+          <button type="button" className={`${ADMIN_BUTTON} text-red-700`} onClick={() => adminActions.onDelete(event)}>
+            Delete
+          </button>
+        </div>
+      )}
     </article>
   );
 }

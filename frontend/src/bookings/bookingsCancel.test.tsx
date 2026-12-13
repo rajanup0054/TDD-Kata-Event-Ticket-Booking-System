@@ -62,9 +62,10 @@ describe("My bookings: cancelling", () => {
       expect(await screen.findByText(NOTICE)).toBeInTheDocument();
     });
 
-    it("refreshes the list, which then shows the booking as cancelled without a Cancel button", async () => {
+        it("refreshes the list, which then shows the booking as cancelled without a Cancel button", async () => {
       const { api, user } = setup();
-      api.myBookings.mockResolvedValueOnce([SUMMER]).mockResolvedValueOnce([cancelled(SUMMER)]);
+      // The first load already ran during render; only the refresh is still to come.
+      api.myBookings.mockResolvedValueOnce([cancelled(SUMMER)]);
       const dialog = await openCancelDialog(user, "Summer Gig");
 
       await user.click(within(dialog).getByRole("button", { name: YES }));

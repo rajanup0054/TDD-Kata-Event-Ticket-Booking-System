@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from "react";
-import { getErrorMessage } from "../api/getErrorMessage";
+import type { ReactNode } from "react";
+import { useSubmission } from "../hooks/useSubmission";
 import { ErrorAlert } from "./Feedback";
 import { Modal } from "./Modal";
 
@@ -27,25 +27,12 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { error, busy, submit } = useSubmission();
 
   // Closing mid-request would leave the user unsure whether it went through.
   const close = () => {
     if (!busy) onClose();
   };
-
-  async function confirm() {
-    setError(null);
-    setBusy(true);
-    try {
-      await onConfirm();
-    } catch (failure) {
-      setError(getErrorMessage(failure));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <Modal title={title} onClose={close}>
@@ -61,7 +48,7 @@ export function ConfirmDialog({
             type="button"
             className={tone === "danger" ? "btn-danger" : "btn-primary"}
             disabled={busy}
-            onClick={confirm}
+            onClick={() => submit(onConfirm)}
           >
             {busy ? busyLabel : confirmLabel}
           </button>

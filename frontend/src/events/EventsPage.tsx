@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { useApi } from "../api/ApiContext";
+import { useAuth } from "../auth/AuthContext";
 import { SuccessNotice } from "../components/Feedback";
 import { CardGridSkeleton, EmptyState, ErrorState } from "../components/ResultStates";
-import { EMPTY_FILTER_VALUES, type FilterFormValues, hasFilters, toApiFilters } from "../lib/filters";
-import { pluralize } from "../lib/pluralize";
 import { useAsyncData } from "../hooks/useAsyncData";
-import type { BookingReceipt, EventItem } from "../types";
-import { BookModal } from "./BookModal";
-import { EventCard } from "./EventCard";
+import { EMPTY_FILTER_VALUES, type FilterFormValues, hasFilters, toApiFilters } from "../lib/filters";
+import { type DialogState, EventDialogs, NO_DIALOG } from "./EventDialogs";
+import { type EventAdminActions, EventCard } from "./EventCard";
 import { SearchFilters } from "./SearchFilters";
 
 export function EventsPage() {
   const api = useApi();
+  const { isAdmin } = useAuth();
   const [filters, setFilters] = useState<FilterFormValues>(EMPTY_FILTER_VALUES);
-  const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(NO_DIALOG);
   const [notice, setNotice] = useState<string | null>(null);
 
   // A search with nothing filled in is just the full list.
@@ -23,23 +23,45 @@ export function EventsPage() {
     "Could not load events. Please try again.",
   );
 
-  function handleBooked(event: EventItem, receipt: BookingReceipt) {
-    setBookingEvent(null);
-    setNotice(`Booked ${pluralize(receipt.tickets, "ticket")} for ${event.name}.`);
-    // Reloads with the filters that are active now, so a search survives booking.
+  const closeDialog = () => setDialog(NO_DIALOG);
+
+  // The one way every dialog ends in success. Reloading uses the filters that
+  // are active now, so a search survives booking and admin changes.
+  function finish(message: string) {
+    setDialog(NO_DIALOG);
+    setNotice(message);
     events.reload();
   }
+
+  const adminActions: EventAdminActions | undefined = isAdmin
+    ? {
+        onEdit: (event) => setDialog({ kind: "edit", event }),
+        onAddSeats: (event) => setDialog({ kind: "add-seats", event }),
+        onDelete: (event) => setDialog({ kind: "delete", event }),
+      }
+    : undefined;
 
   // Taken at render time, so a page left open notices events that have started.
   const now = new Date();
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-6 py-8 text-white shadow-md sm:px-10 sm:py-12">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Upcoming events</h1>
-        <p className="mt-2 max-w-xl text-indigo-100">
-          Concerts, conferences, sports and theatre. Pick an event and book your seats in a few clicks.
-        </p>
+      <section className="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-6 py-8 text-white shadow-md sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-12">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Upcoming events</h1>
+          <p className="mt-2 max-w-xl text-indigo-100">
+            Concerts, conferences, sports and theatre. Pick an event and book your seats in a few clicks.
+          </p>
+        </div>
+        {isAdmin && (
+          <button
+            type="button"
+            className="btn shrink-0 bg-white text-indigo-700 enabled:hover:bg-indigo-50 focus-visible:ring-white"
+            onClick={() => setDialog({ kind: "create" })}
+          >
+            Add event
+          </button>
+        )}
       </section>
 
       <SearchFilters
@@ -63,19 +85,18 @@ export function EventsPage() {
         >
           {events.data.map((event) => (
             <li key={event.id} className="flex">
-              <EventCard event={event} now={now} onBook={setBookingEvent} />
+              <EventCard
+                event={event}
+                now={now}
+                adminActions={adminActions}
+                onBook={(booked) => setDialog({ kind: "book", event: booked })}
+              />
             </li>
           ))}
         </ul>
       )}
 
-      {bookingEvent && (
-        <BookModal
-          event={bookingEvent}
-          onClose={() => setBookingEvent(null)}
-          onBooked={(receipt) => handleBooked(bookingEvent, receipt)}
-        />
-      )}
+      <EventDialogs dialog={dialog} onClose={closeDialog} finish={finish} />
     </div>
   );
 }

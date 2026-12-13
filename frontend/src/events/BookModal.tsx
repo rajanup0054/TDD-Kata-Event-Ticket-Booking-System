@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
 import { useApi } from "../api/ApiContext";
-import { getErrorMessage } from "../api/getErrorMessage";
 import { ErrorAlert } from "../components/Feedback";
 import { Modal } from "../components/Modal";
 import { TextField } from "../components/TextField";
+import { useSubmission } from "../hooks/useSubmission";
 import { calculateTotal } from "../lib/calculateTotal";
 import { formatDateTime } from "../lib/formatDateTime";
 import { formatPrice } from "../lib/formatPrice";
@@ -20,15 +20,14 @@ export interface BookModalProps {
 export function BookModal({ event, onClose, onBooked }: BookModalProps) {
   const api = useApi();
   const [quantity, setQuantity] = useState("1");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const { error, busy, setError, submit } = useSubmission();
 
   const tickets = parseTicketCount(quantity);
   const totalText = tickets === null ? "—" : formatPrice(calculateTotal(event.ticketPrice, tickets));
 
   // Closing mid-request would leave the user unsure whether they booked.
   const close = () => {
-    if (!submitting) onClose();
+    if (!busy) onClose();
   };
 
   async function handleSubmit(formEvent: FormEvent<HTMLFormElement>) {
@@ -38,15 +37,7 @@ export function BookModal({ event, onClose, onBooked }: BookModalProps) {
       setError(check.message);
       return;
     }
-    setError(null);
-    setSubmitting(true);
-    try {
-      onBooked(await api.bookTickets(event.id, check.tickets));
-    } catch (failure) {
-      setError(getErrorMessage(failure));
-    } finally {
-      setSubmitting(false);
-    }
+    await submit(async () => onBooked(await api.bookTickets(event.id, check.tickets)));
   }
 
   return (
@@ -79,11 +70,11 @@ export function BookModal({ event, onClose, onBooked }: BookModalProps) {
         </div>
         {error && <ErrorAlert message={error} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn-secondary" onClick={close} disabled={submitting}>
+          <button type="button" className="btn-secondary" onClick={close} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? "Booking…" : "Confirm booking"}
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? "Booking…" : "Confirm booking"}
           </button>
         </div>
       </form>
