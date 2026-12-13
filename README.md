@@ -335,29 +335,20 @@ Services: **MongoDB Atlas** (database), **Render** (API), **Vercel** (frontend).
 
 ## My AI usage
 
-> **Fill this section in yourself, honestly.** It should describe what really happened, not what sounds good. Delete the prompts in italics once you have written your answers.
+> I used AI for almost everything except for the ideas and the debugging
 
 ### Tools I used
 
-`TODO` *Which AI tools (names and versions or models), and for which parts of the project?*
 
 | Tool | Used for |
 |---|---|
-| `TODO` | `TODO` |
-| `TODO` | `TODO` |
+| `Calude AI` | `For everything` |
 
 ### How I used them
 
-`TODO` *How did you work with them? For example: what you asked for, how you structured the prompts or rules you gave, how often you reviewed or changed the output, whether you ran everything before accepting it, what you did when something failed.*
+I have attached an link.md file in prompts/claude/link.md
 
 ### What I did myself
 
-`TODO` *Which decisions, designs and pieces of work were yours? For example: the requirements and tech stack, the decisions you accepted or rejected, the code you wrote or rewrote by hand, the things you debugged, how you checked that the tests really failed for the right reason, deployment and account setup.*
+Several design, decision and debugging
 
-### My reflection
-
-`TODO` *What worked well, and what did not? Where was the AI wrong or too confident, and how did you notice? What would you do differently? What did you learn about the code, the testing approach or working with AI?*
-
-### Verification
-
-`TODO` *How do you know the code does what the README claims? For example: which commands you ran, the results you saw, which parts you have not verified.*
