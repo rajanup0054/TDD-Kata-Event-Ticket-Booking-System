@@ -3,6 +3,7 @@ import { GuestRoute } from "./auth/GuestRoute";
 import { LoginPage } from "./auth/LoginPage";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { RegisterPage } from "./auth/RegisterPage";
+import { BookingsPage } from "./bookings/BookingsPage";
 import { AppLayout } from "./components/AppLayout";
 import { EventsPage } from "./events/EventsPage";
 
@@ -12,6 +13,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route element={<ProtectedRoute />}>
           <Route index element={<EventsPage />} />
+          <Route path="bookings" element={<BookingsPage />} />
         </Route>
         <Route element={<GuestRoute />}>
           <Route path="login" element={<LoginPage />} />

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ErrorAlert, LoadingNotice } from "./Feedback";
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry(): void }) {
@@ -11,11 +12,18 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry(): v
   );
 }
 
-export function EmptyState({ message, hint }: { message: string; hint?: string }) {
+export interface EmptyStateProps {
+  message: string;
+  hint?: string;
+  action?: ReactNode;
+}
+
+export function EmptyState({ message, hint, action }: EmptyStateProps) {
   return (
     <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <p className="text-base font-medium text-slate-700">{message}</p>
       {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
