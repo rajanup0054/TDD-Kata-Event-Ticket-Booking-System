@@ -1,6 +1,31 @@
+import cors from "cors";
 import express, { Express } from "express";
+import helmet from "helmet";
 import { Container } from "./compositionRoot";
+import { createErrorHandler, ErrorLogger } from "./http/errorHandler";
+import { notFoundHandler } from "./http/notFoundHandler";
+import { createAuthRouter } from "./http/routes/authRoutes";
 
-export function createApp(container: Container): Express {
-  return express();
+export interface AppOptions {
+  /** Allowed browser origin(s). When omitted, cross-origin requests get no CORS headers. */
+  corsOrigin?: string | string[];
+  logger?: ErrorLogger;
+}
+
+export function createApp(container: Container, options: AppOptions = {}): Express {
+  const app = express();
+
+  app.use(helmet());
+  app.use(cors({ origin: options.corsOrigin ?? false }));
+  app.use(express.json());
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+  app.use("/api/auth", createAuthRouter(container.authService));
+
+  app.use(notFoundHandler);
+  app.use(createErrorHandler(options.logger ?? console));
+
+  return app;
 }

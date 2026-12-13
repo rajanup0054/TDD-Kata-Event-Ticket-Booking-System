@@ -1,13 +1,14 @@
+import { compare as bcryptCompare, hash as bcryptHash } from "bcryptjs";
 import { PasswordHasher } from "../../application/ports/passwordHasher";
 
 export class BcryptPasswordHasher implements PasswordHasher {
   constructor(private readonly cost: number) {}
 
-  async hash(plainPassword: string): Promise<string> {
-    throw new Error("Not implemented");
+  hash(plainPassword: string): Promise<string> {
+    return bcryptHash(plainPassword, this.cost);
   }
 
-  async verify(plainPassword: string, passwordHash: string): Promise<boolean> {
-    throw new Error("Not implemented");
+  verify(plainPassword: string, passwordHash: string): Promise<boolean> {
+    return bcryptCompare(plainPassword, passwordHash);
   }
 }
