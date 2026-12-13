@@ -15,6 +15,10 @@ interface HttpFailure {
 const STATUS_BY_DOMAIN_CODE: ReadonlyMap<string, number> = new Map([
   ["EMAIL_ALREADY_REGISTERED", 409],
   ["INVALID_CREDENTIALS", 401],
+  ["UNAUTHORIZED", 401],
+  ["FORBIDDEN", 403],
+  ["EVENT_NOT_FOUND", 404],
+  ["DUPLICATE_EVENT_CODE", 409],
 ]);
 
 const BODY_PARSER_FAILURES: ReadonlyMap<string, HttpFailure> = new Map([

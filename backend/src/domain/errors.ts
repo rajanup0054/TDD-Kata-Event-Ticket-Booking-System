@@ -52,3 +52,27 @@ export class InvalidCredentialsError extends DomainError {
     super("INVALID_CREDENTIALS", "Invalid email or password.");
   }
 }
+
+export class UnauthorizedError extends DomainError {
+  constructor() {
+    super("UNAUTHORIZED", "A valid access token is required.");
+  }
+}
+
+export class ForbiddenError extends DomainError {
+  constructor() {
+    super("FORBIDDEN", "You do not have permission to perform this action.");
+  }
+}
+
+export class EventNotFoundError extends DomainError {
+  constructor() {
+    super("EVENT_NOT_FOUND", "Event not found.");
+  }
+}
+
+export class DuplicateEventCodeError extends DomainError {
+  constructor(eventCode: string) {
+    super("DUPLICATE_EVENT_CODE", `An event with code "${eventCode}" already exists.`);
+  }
+}

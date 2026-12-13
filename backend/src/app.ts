@@ -5,6 +5,7 @@ import { Container } from "./compositionRoot";
 import { createErrorHandler, ErrorLogger } from "./http/errorHandler";
 import { notFoundHandler } from "./http/notFoundHandler";
 import { createAuthRouter } from "./http/routes/authRoutes";
+import { createEventRouter } from "./http/routes/eventRoutes";
 
 export interface AppOptions {
   /** Allowed browser origin(s). When omitted, cross-origin requests get no CORS headers. */
@@ -23,6 +24,10 @@ export function createApp(container: Container, options: AppOptions = {}): Expre
     res.json({ status: "ok" });
   });
   app.use("/api/auth", createAuthRouter(container.authService));
+  app.use(
+    "/api/events",
+    createEventRouter({ events: container.eventService, tokenVerifier: container.tokenVerifier }),
+  );
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(options.logger ?? console));
