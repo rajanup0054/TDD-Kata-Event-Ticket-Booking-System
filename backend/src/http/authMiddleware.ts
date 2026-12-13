@@ -1,4 +1,4 @@
-import { RequestHandler } from "express";
+import { Request, RequestHandler } from "express";
 import { TokenClaims } from "../application/ports/tokenService";
 import { TokenVerifier } from "../application/ports/tokenVerifier";
 import { ForbiddenError, UnauthorizedError } from "../domain/errors";
@@ -42,3 +42,11 @@ export const requireAdmin: RequestHandler = (req, _res, next) => {
   }
   next();
 };
+
+// Handlers behind authenticate use this instead of a non-null assertion.
+export function authenticatedClaims(req: Request): TokenClaims {
+  if (!req.auth) {
+    throw new UnauthorizedError();
+  }
+  return req.auth;
+}

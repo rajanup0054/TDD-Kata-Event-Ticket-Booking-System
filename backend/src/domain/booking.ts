@@ -9,3 +9,5 @@ export interface Booking {
   bookedAt: Date;
   status: BookingStatus;
 }
+
+export type NewBooking = Omit<Booking, "id">;

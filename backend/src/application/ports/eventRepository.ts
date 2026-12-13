@@ -19,6 +19,16 @@ export interface EventRepository {
   delete(id: string): Promise<boolean>;
   /** Atomic increment; null when the id matches nothing. */
   addSeats(id: string, seats: number): Promise<Event | null>;
+  /** Null when the id matches nothing, including malformed ids. */
+  findById(id: string): Promise<Event | null>;
+  findByIds(ids: string[]): Promise<Event[]>;
+  /**
+   * One atomic conditional decrement. Returns the event as it is after the
+   * decrement, or null when it is missing or has fewer than `tickets` seats.
+   */
+  reserveSeats(id: string, tickets: number): Promise<Event | null>;
+  /** Atomic increment; a missing event is ignored. */
+  releaseSeats(id: string, tickets: number): Promise<void>;
   /** Events starting strictly after `now` that match the criteria, soonest first. */
   findUpcoming(criteria: EventSearchCriteria, now: Date): Promise<Event[]>;
 }

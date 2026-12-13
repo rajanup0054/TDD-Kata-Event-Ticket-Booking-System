@@ -5,14 +5,7 @@ import { Event, EventDetails, NewEvent } from "../../domain/event";
 import { isDuplicateKeyError } from "./duplicateKey";
 import { escapeRegExp } from "./escapeRegExp";
 import { EventDocument, EventModel } from "./eventModel";
-
-// Mongoose's isValidObjectId accepts any 12-character string, which would
-// turn arbitrary text into a lookup, so the check is a strict 24-hex pattern.
-const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
-
-function isObjectId(id: string): boolean {
-  return OBJECT_ID_PATTERN.test(id);
-}
+import { isObjectId } from "./objectId";
 
 function toEvent(document: HydratedDocument<EventDocument>): Event {
   return {
@@ -111,6 +104,37 @@ export class MongoEventRepository implements EventRepository {
       { new: true },
     ).exec();
     return document ? toEvent(document) : null;
+  }
+
+  async findById(id: string): Promise<Event | null> {
+    if (!isObjectId(id)) {
+      return null;
+    }
+    const document = await EventModel.findById(id).exec();
+    return document ? toEvent(document) : null;
+  }
+
+  async findByIds(ids: string[]): Promise<Event[]> {
+    const documents = await EventModel.find({ _id: { $in: ids.filter(isObjectId) } }).exec();
+    return documents.map(toEvent);
+  }
+
+  async reserveSeats(id: string, tickets: number): Promise<Event | null> {
+    if (!isObjectId(id)) {
+      return null;
+    }
+    // The seat condition and the decrement are one atomic operation, so
+    // concurrent requests can never drive seatsAvailable below zero.
+    const document = await EventModel.findOneAndUpdate(
+      { _id: id, seatsAvailable: { $gte: tickets } },
+      { $inc: { seatsAvailable: -tickets } },
+      { new: true },
+    ).exec();
+    return document ? toEvent(document) : null;
+  }
+
+  async releaseSeats(id: string, tickets: number): Promise<void> {
+    await this.addSeats(id, tickets);
   }
 
   async findUpcoming(criteria: EventSearchCriteria, now: Date): Promise<Event[]> {

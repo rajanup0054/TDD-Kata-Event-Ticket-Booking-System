@@ -1,7 +1,7 @@
-import { Router } from "express";
+import { RequestHandler, Router } from "express";
+import { BookingService } from "../../application/bookingService";
 import { EventService } from "../../application/eventService";
-import { TokenVerifier } from "../../application/ports/tokenVerifier";
-import { createAuthenticate, requireAdmin } from "../authMiddleware";
+import { authenticatedClaims, requireAdmin } from "../authMiddleware";
 import {
   addSeatsSchema,
   eventDetailsSchema,
@@ -11,10 +11,11 @@ import {
 
 export interface EventRouterDependencies {
   events: EventService;
-  tokenVerifier: TokenVerifier;
+  bookings: BookingService;
+  authenticate: RequestHandler;
 }
 
-export function createEventRouter({ events, tokenVerifier }: EventRouterDependencies): Router {
+export function createEventRouter({ events, bookings, authenticate }: EventRouterDependencies): Router {
   const router = Router();
 
   // Public reads. "/search" is declared before any "/:id" route so that
@@ -27,24 +28,32 @@ export function createEventRouter({ events, tokenVerifier }: EventRouterDependen
     res.json(await events.listUpcoming(eventSearchSchema.parse(req.query)));
   });
 
-  // Everything below requires an admin: authenticate (401), authorise (403),
-  // then each handler validates (400) and looks up (404), in that order.
-  router.use(createAuthenticate(tokenVerifier), requireAdmin);
+  // Middleware is attached per route, so unknown URLs fall through to the
+  // 404 handler instead of being answered with 401 or 403.
 
-  router.post("/", async (req, res) => {
+  // The ticket count is not parsed by Zod: the domain rule owns it, so every
+  // bad count produces the same INVALID_TICKET_COUNT error.
+  router.post("/:id/book", authenticate, async (req, res) => {
+    const { userId } = authenticatedClaims(req);
+    res.status(201).json(await bookings.book(userId, req.params.id, req.body?.tickets));
+  });
+
+  // Admin routes: authenticate (401), authorise (403), then each handler
+  // validates (400) and looks up (404), in that order.
+  router.post("/", authenticate, requireAdmin, async (req, res) => {
     res.status(201).json(await events.create(eventSchema.parse(req.body)));
   });
 
-  router.put("/:id", async (req, res) => {
+  router.put("/:id", authenticate, requireAdmin, async (req, res) => {
     res.json(await events.update(req.params.id, eventDetailsSchema.parse(req.body)));
   });
 
-  router.delete("/:id", async (req, res) => {
+  router.delete("/:id", authenticate, requireAdmin, async (req, res) => {
     await events.remove(req.params.id);
     res.status(204).end();
   });
 
-  router.post("/:id/add-seats", async (req, res) => {
+  router.post("/:id/add-seats", authenticate, requireAdmin, async (req, res) => {
     const { seats } = addSeatsSchema.parse(req.body);
     res.json(await events.addSeats(req.params.id, seats));
   });

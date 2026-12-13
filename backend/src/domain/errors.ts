@@ -76,3 +76,15 @@ export class DuplicateEventCodeError extends DomainError {
     super("DUPLICATE_EVENT_CODE", `An event with code "${eventCode}" already exists.`);
   }
 }
+
+export class BookingNotFoundError extends DomainError {
+  constructor() {
+    super("BOOKING_NOT_FOUND", "Booking not found.");
+  }
+}
+
+export class EventHasBookingsError extends DomainError {
+  constructor() {
+    super("EVENT_HAS_BOOKINGS", "An event with confirmed bookings cannot be deleted.");
+  }
+}
