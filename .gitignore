@@ -1,12 +1,21 @@
+# dependencies
 node_modules/
+
+# build output
 dist/
-build/
+*.tsbuildinfo
+
+# environment
 .env
 .env.*
 !.env.example
 
-*.db
-*.db-journal
-
+# test and tooling output
 coverage/
+.vite/
+*.log
+
+# OS and editor
 .DS_Store
+.idea/
+.vscode/
