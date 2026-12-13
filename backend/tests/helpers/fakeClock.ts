@@ -12,4 +12,8 @@ export class FakeClock implements Clock {
   advanceBy(milliseconds: number): void {
     this.current = new Date(this.current.getTime() + milliseconds);
   }
+
+  setTo(instant: Date): void {
+    this.current = new Date(instant.getTime());
+  }
 }

@@ -1,4 +1,5 @@
 import { AuthService } from "./application/authService";
+import { Clock } from "./application/ports/clock";
 import { PasswordHasher } from "./application/ports/passwordHasher";
 import { UserRepository } from "./application/ports/userRepository";
 import { MongoUserRepository } from "./infrastructure/mongo/mongoUserRepository";
@@ -9,6 +10,7 @@ export interface ContainerConfig {
   jwtSecret: string;
   jwtExpiresIn: string;
   bcryptCost: number;
+  clock: Clock;
 }
 
 export interface Container {

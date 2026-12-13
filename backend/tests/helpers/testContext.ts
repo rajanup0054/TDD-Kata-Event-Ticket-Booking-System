@@ -4,27 +4,13 @@ import request from "supertest";
 import { createApp } from "../../src/app";
 import { Container, createContainer } from "../../src/compositionRoot";
 import { UserRole } from "../../src/domain/user";
+import { NOW } from "./builders";
+import { buildEventInput, CreatedEvent, EventInput } from "./eventInput";
 import { FakeClock } from "./fakeClock";
 
 export const TEST_JWT_SECRET = "test-secret-that-is-at-least-32-characters";
 const TEST_BCRYPT_COST = 4; // bcrypt's minimum, to keep the suite fast
 const DEFAULT_PASSWORD = "Passw0rd!-test";
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-export type EventCategory = "concert" | "conference" | "sports" | "theatre";
-
-// Mirrors the event API contract the later event steps will implement.
-export interface EventInput {
-  code: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  startsAt: string;
-  ticketPrice: number;
-  seatsAvailable: number;
-}
-
-export type CreatedEvent = EventInput & { id: string };
 
 export interface Session {
   email: string;
@@ -40,8 +26,13 @@ export interface TestContext {
   signUp(email?: string, password?: string): Promise<Session>;
   signUpAdmin(email?: string, password?: string): Promise<Session>;
   createEvent(admin: Session, overrides?: Partial<EventInput>): Promise<CreatedEvent>;
+  listEvents(): Promise<CreatedEvent[]>;
   reset(): Promise<void>;
   stop(): Promise<void>;
+}
+
+export function bearer(session: Pick<Session, "token">): Record<string, string> {
+  return { Authorization: `Bearer ${session.token}` };
 }
 
 let sequence = 0;
@@ -77,15 +68,16 @@ async function waitForIndexes(): Promise<void> {
 
 export async function startTestContext(): Promise<TestContext> {
   const memoryServer = await connectToTestDatabase();
+  const clock = new FakeClock();
   const container = createContainer({
     jwtSecret: TEST_JWT_SECRET,
     jwtExpiresIn: "1h",
     bcryptCost: TEST_BCRYPT_COST,
+    clock,
   });
   await waitForIndexes();
 
   const api = request(createApp(container));
-  const clock = new FakeClock();
 
   async function authenticate(
     action: "register" | "login",
@@ -119,29 +111,27 @@ export async function startTestContext(): Promise<TestContext> {
     },
 
     async createEvent(admin, overrides = {}) {
-      const n = nextNumber();
-      const input: EventInput = {
-        code: `EVT-${n}`,
-        name: `Event ${n}`,
-        venue: "Main Hall",
-        category: "concert",
-        startsAt: new Date(clock.now().getTime() + 7 * DAY_MS).toISOString(),
-        ticketPrice: 25,
-        seatsAvailable: 100,
-        ...overrides,
-      };
       const response = await api
         .post("/api/events")
-        .set("Authorization", `Bearer ${admin.token}`)
-        .send(input);
+        .set(bearer(admin))
+        .send(buildEventInput(clock, overrides));
       if (response.status !== 201) {
         throw new Error(`POST /api/events returned ${response.status}: ${JSON.stringify(response.body)}`);
       }
       return response.body as CreatedEvent;
     },
 
+    async listEvents() {
+      const response = await api.get("/api/events");
+      if (response.status !== 200) {
+        throw new Error(`GET /api/events returned ${response.status}: ${JSON.stringify(response.body)}`);
+      }
+      return response.body as CreatedEvent[];
+    },
+
     // deleteMany keeps collections and their unique indexes, unlike dropDatabase.
     async reset() {
+      clock.setTo(NOW);
       const collections = Object.values(mongoose.connection.collections);
       await Promise.all(collections.map((collection) => collection.deleteMany({})));
     },
