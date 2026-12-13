@@ -15,7 +15,9 @@ describe("formatDateTime", () => {
       /^Jun 16, 2030, 1:30\sAM$/,
     );
   });
-
+ it("separates the time from AM/PM with a plain space, whatever the ICU version", () => {
+    expect(formatDateTime("2030-06-15T18:00:00.000Z", "UTC")).not.toMatch(/\u202f/);
+  });
   it("accepts a Date as well as a string", () => {
     expect(formatDateTime(new Date(evening), "UTC")).toMatch(/^Jun 15, 2030, 6:00\sPM$/);
   });
