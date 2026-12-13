@@ -1,7 +1,7 @@
 import { Clock } from "../../src/application/ports/clock";
 import { NOW } from "./builders";
 
-export class FixedClock implements Clock {
+export class FakeClock implements Clock {
   constructor(private current: Date = NOW) {}
 
   now(): Date {

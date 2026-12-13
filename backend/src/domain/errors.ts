@@ -40,3 +40,15 @@ export class CancellationWindowClosedError extends DomainError {
     super("CANCELLATION_WINDOW_CLOSED", "A booking cannot be cancelled once the event has started.");
   }
 }
+
+export class EmailAlreadyRegisteredError extends DomainError {
+  constructor() {
+    super("EMAIL_ALREADY_REGISTERED", "An account with this email already exists.");
+  }
+}
+
+export class InvalidCredentialsError extends DomainError {
+  constructor() {
+    super("INVALID_CREDENTIALS", "Invalid email or password.");
+  }
+}
