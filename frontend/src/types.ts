@@ -63,3 +63,14 @@ export interface Booking {
   cancellable: boolean;
   event: EventSummary | null;
 }
+
+// Returned by POST /api/events/:id/book and POST /api/bookings/:id/cancel.
+export interface BookingReceipt {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: string;
+  status: BookingStatus;
+}
