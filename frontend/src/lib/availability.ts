@@ -1,10 +1,15 @@
-import type { EventDto } from "../types";
+import type { EventItem } from "../types";
 
 export type Availability = "available" | "sold-out" | "started";
 
 export function getAvailability(
-  event: Pick<EventDto, "startsAt" | "seatsAvailable">,
+  event: Pick<EventItem, "startsAt" | "seatsAvailable">,
   now: Date,
 ): Availability {
-  throw new Error("Not implemented");
+  // The start instant itself counts as started, like the backend, and
+  // started wins over sold out.
+  if (new Date(event.startsAt).getTime() <= now.getTime()) {
+    return "started";
+  }
+  return event.seatsAvailable < 1 ? "sold-out" : "available";
 }
