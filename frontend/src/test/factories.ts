@@ -1,4 +1,4 @@
-import type { AuthResult, Booking, EventItem, EventSummary, User } from "../types";
+import type { AuthResult, Booking, BookingReceipt, EventItem, EventSummary, User } from "../types";
 
 let sequence = 0;
 const next = (): number => ++sequence;
@@ -45,6 +45,20 @@ export function aBooking(overrides: Partial<Booking> = {}): Booking {
     status: "confirmed",
     cancellable: true,
     event: toEventSummary(anEvent()),
+    ...overrides,
+  };
+}
+
+// What POST /events/:id/book returns.
+export function aReceipt(overrides: Partial<BookingReceipt> = {}): BookingReceipt {
+  return {
+    id: `booking-${next()}`,
+    userId: "user-1",
+    eventId: "event-1",
+    tickets: 2,
+    totalPrice: 50,
+    bookedAt: "2030-06-01T10:00:00.000Z",
+    status: "confirmed",
     ...overrides,
   };
 }
